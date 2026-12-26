@@ -1,4 +1,7 @@
 # Tesla-Model-3-Drive-Unit
+
+**This is a supply chain optimization fork of [damienmaguire/Tesla-Model-3-Drive-Unit](https://github.com/damienmaguire/Tesla-Model-3-Drive-Unit). Its purpose is to improve parts availability, with no intentional design changes.**
+
 Open Source logic board for the Tesla Model 3 rear drive unit. PCB Files in DesignSpark 9 and Kicad 8 format.Based on the inverter designed by Johannes Heubner using FOC control.
 <br>
 ![Screenshot from 2025-01-08 18-51-52](https://github.com/user-attachments/assets/b7f1be79-28bd-49b1-98d1-5fdaf6de3171)
