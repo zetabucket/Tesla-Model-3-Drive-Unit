@@ -1,6 +1,41 @@
 # Tesla-Model-3-Drive-Unit
 
-**This is a supply chain optimization fork of [damienmaguire/Tesla-Model-3-Drive-Unit](https://github.com/damienmaguire/Tesla-Model-3-Drive-Unit). Its purpose is to improve parts availability, with no intentional design changes.**
+**This is a supply chain optimization fork of [damienmaguire/Tesla-Model-3-Drive-Unit](https://github.com/damienmaguire/Tesla-Model-3-Drive-Unit). Its purpose is to improve parts availability, with no intentional design changes.** See [Changes in this fork](#changes-in-this-fork).
+
+## Changes in this fork
+
+The only hardware change is a second JLCPCB BOM for the V3.2 board: [`M3DUBoard_V3_2_BOM_JLC_ALT.xls`](Design/M3DU_BoardV3_2/Production/M3DUBoard_V3_2_BOM_JLC_ALT.xls). The schematic, PCB layout, Gerbers, placement file and original BOM are unchanged.
+
+**Status: not yet built or tested with the ALT BOM.** The effects below come from datasheets, distributor listings and the design files.
+
+### Delta from the original BOM
+
+| Parts | Original | ALT BOM | What it means |
+|---|---|---|---|
+| C283, C290, C298 | 3.3uF 100V X7R (C1021607) | **4.7uF** 100V X7R (C784101) | **Value change.** Smooths the high-side gate supplies. Expect slightly less ripple and a slower charge at start-up. Check supply start-up on the first board. |
+| Q5, Q6, Q8, Q15, Q19, Q25 | NJVMJD128T4G, 120V, automotive (C556442) | MJD127T4G, **100V**, not automotive (C111639) | **Lower rating.** The original BOM names both the 100V 127 and the 120V 128 type, and the schematic uses the 127. These parts should see about 20V. |
+| C128 | 200pF X7R 10% (C1724) | 200pF NP0 5% (C520004) | Sets the gate supply switching frequency, which should vary less with temperature. |
+| Q2, Q3, Q4, Q7, Q9, Q20 | BC857BT-7-F (C507908) | BC857BT-TP (C19984525) | Different manufacturer, same main ratings. |
+| R3, R135, R137, R222, R223, R329 | 82K 5% (C174656) | 82K 1% (C5121554) | Tighter tolerance, same 500mW and 200V ratings. |
+| R134, R211, R229, R246, R327 | 75K 1% 330mW (C351890) | 75K 1% 500mW (C5126068) | More power margin. The HV voltage reading should not change. |
+| R339 | 4K7 5% (C621100) | 4K7 1% (C422086) | Tighter tolerance, same 750mW rating. |
+| U33 | ACPL-M49T-000E, tube (C17448737) | ACPL-M49T-560E, reel (C17312042) | Same optocoupler with an added insulation certification option. |
+
+U5 (ACPL-M49T-000E) and U291-U293, U301-U303 (STGAP1BSTR) are unchanged.
+
+### What to watch for
+
+- **Automotive use:** MJD127T4G is not the automotive-qualified version. Consider NJVMJD127T4G or NJVMJD128T4G for a vehicle build.
+- **Stock:** on 2026-12-26, JLCPCB was short 1 ACPL-M49T-000E and 2 STGAP1BSTR for a 5-board order. Check again before ordering.
+- **Placement:** check part rotations in the JLCPCB preview, since replacement parts can have a different reference orientation.
+- **First power-up:** use a current-limited 12V supply with no high voltage connected. The low-side gate supply (`LS_+V`) should settle near 20V.
+
+### Also check (not changed by this fork)
+
+- **Current sensors U30 and U40** are not in either JLCPCB BOM, so they must be bought separately. The schematic value is MLX91209LVA-CAA-000, which ships at 50mV/mT, but the schematic note calls for 7.3mV/mT, which is the -002 version. The wrong version would cut the measurable current range to roughly one seventh.
+- **HV sensing** is accurate to about 470V DC, from the 375K/1.6K divider and the 2V nominal input of U31. This is calculated, not measured.
+
+## About the board
 
 Open Source logic board for the Tesla Model 3 rear drive unit. PCB Files in DesignSpark 9 and Kicad 8 format.Based on the inverter designed by Johannes Heubner using FOC control.
 <br>
